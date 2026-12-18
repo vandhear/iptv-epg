@@ -67,7 +67,9 @@ jobs:
         run: |
           mkdir site
           test -s epg/guide.xml || { echo "guide.xml пуст"; exit 1; }
-          cp epg/guide.xml site/guide.xml
+          # лёгкая версия для ТВ: ~36 ч вперёд, без описаний
+          python scripts/slim_guide.py epg/guide.xml site/guide.xml 36 3
+          grep -q "<programme" site/guide.xml || { echo "после облегчения нет передач"; exit 1; }
           gzip -k site/guide.xml
           cp epg/custom.channels.xml site/channels.xml
 

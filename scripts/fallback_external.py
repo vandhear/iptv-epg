@@ -3,7 +3,10 @@
 import re, gzip, sys, urllib.request, collections
 import xml.etree.ElementTree as ET
 
-M3U = "https://iptv-org.github.io/iptv/languages/rus.m3u"
+M3U_URLS = [
+    "https://iptv-org.github.io/iptv/languages/rus.m3u",
+    "https://iptv-org.github.io/iptv/languages/ukr.m3u",
+]
 SOURCES = [  # порядок = приоритет
     "https://iptvx.one/EPG",
     "https://epg.pw/xmltv/epg_RU.xml.gz",
@@ -13,10 +16,10 @@ SOURCES = [  # порядок = приоритет
 def norm(s):
     s = re.sub(r"\(.*?\)|\[.*?\]", "", (s or "").lower())
     s = re.sub(r"\b(hd|fhd|uhd|sd|tv|канал|телеканал|international|россия)\b", "", s)
-    return re.sub(r"[^a-zа-я0-9]", "", s)
+    return re.sub(r"[^a-zа-яіїєґ0-9]", "", s)
 
 
-text = urllib.request.urlopen(M3U).read().decode("utf-8")
+text = "\n".join(urllib.request.urlopen(u).read().decode("utf-8") for u in M3U_URLS)
 names = {i: n.strip() for i, n in re.findall(r'#EXTINF[^\n]*tvg-id="([^"]+)"[^\n]*,(.*)', text)}
 
 guide = ET.parse("guide.xml").getroot()

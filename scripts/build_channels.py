@@ -1,12 +1,15 @@
-"""Собирает custom.channels.xml из tvg-id плейлиста rus.m3u.
+"""Собирает custom.channels.xml из tvg-id плейлистов rus.m3u и ukr.m3u.
 
 Запускать из корня клона iptv-org/epg.
 """
 import re, glob, urllib.request
 import xml.etree.ElementTree as ET
 
-M3U = "https://iptv-org.github.io/iptv/languages/rus.m3u"
-text = urllib.request.urlopen(M3U).read().decode("utf-8")
+M3U_URLS = [
+    "https://iptv-org.github.io/iptv/languages/rus.m3u",
+    "https://iptv-org.github.io/iptv/languages/ukr.m3u",
+]
+text = "\n".join(urllib.request.urlopen(u).read().decode("utf-8") for u in M3U_URLS)
 playlist_ids = set(re.findall(r'tvg-id="([^"]+)"', text))
 print("ID в плейлисте:", len(playlist_ids))
 
